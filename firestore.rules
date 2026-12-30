@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function inFamily(familyId) {
+      return signedIn() && userData().familyId == familyId;
+    }
+    function isParent(familyId) {
+      return inFamily(familyId) && userData().role == 'parent';
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      // Family membership and role are assigned only by trusted Cloud Functions.
+      allow create, update, delete: if false;
+    }
+
+    match /families/{familyId} {
+      allow read: if inFamily(familyId);
+      allow write: if false;
+
+      match /tasks/{taskId} {
+        allow read: if inFamily(familyId);
+        allow create, delete: if isParent(familyId);
+        allow update: if isParent(familyId) ||
+          (inFamily(familyId) && userData().role == 'child'
+           && resource.data.status == 'open'
+           && request.resource.data.status == 'completed'
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+      }
+
+      match /rewards/{rewardId} {
+        allow read: if inFamily(familyId);
+        allow create, update, delete: if isParent(familyId);
+      }
+    }
+  }
+}
