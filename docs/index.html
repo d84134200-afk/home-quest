@@ -11,7 +11,7 @@ h2{margin:0 0 16px}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-
 .add{display:flex;gap:10px;flex-wrap:wrap}input{flex:1;min-width:180px;padding:14px;border:1px solid #d8def3;border-radius:14px;font:inherit}button{border:0;border-radius:14px;padding:13px 19px;background:#2674ef;color:white;font:inherit;font-weight:750;cursor:pointer}button:disabled{opacity:.5}.task{display:flex;align-items:center;gap:12px;padding:13px;margin:9px 0;background:#f7f8ff;border-radius:16px}.task .name{flex:1}.small{font-size:13px;color:#63708f}.done{background:#e8f8ed;color:#20844b}.empty{color:#77819c;text-align:center;padding:18px}
 footer{text-align:center;padding:30px;color:#73809c;font-size:13px}
 </style></head><body>
-<header><div class="logo">🏡 Home Quest</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="parentModeBtn" type="button">🔒 Режим родителя</button><div class="pill">⭐ <span id="points">0</span> звёзд</div></div></header>
+<header><div class="logo">🏡 Home Quest</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="parentModeBtn" type="button">👦 Режим ребёнка</button><div class="pill">⭐ <span id="points">0</span> звёзд</div></div></header>
 <main><section class="hero"><div class="house">🏠⭐</div><h1>Домашние дела — это игра!</h1><p>Выполняй задания, собирай звёзды и получай награды.</p></section>
 <section class="panel"><h2>✨ Мой прогресс</h2><div class="stats"><div class="stat">⭐ <span id="total">0</span><div class="small">Всего звёзд</div></div><div class="stat">✅ <span id="count">0</span><div class="small">Выполнено заданий</div></div><div class="stat">🏆 Уровень <span id="level">1</span><div class="small" id="levelName">Помощник</div></div></div></section>
 <section class="panel"><h2>📋 Домашние задания</h2><div id="parentTaskControls" style="display:none"><div class="add"><input id="newTask" placeholder="Например: убрать комнату"><input id="taskPoints" type="number" min="1" max="999" value="10" aria-label="Количество звёзд" style="max-width:145px;flex:0 1 145px" placeholder="Звёзды"><button id="addBtn">＋ Добавить</button></div><div class="small" style="margin-top:8px">Укажи, сколько звёзд получит ребёнок за задание.</div></div><div id="tasks"></div></section>
@@ -19,7 +19,14 @@ footer{text-align:center;padding:30px;color:#73809c;font-size:13px}
 </main><footer>Home Quest · Демоверсия сайта</footer>
 <script>
 let points=0, earned=0, count=0, parentMode=false, tasks=[], rewards=[];
-const el=id=>document.getElementById(id);\nel('parentModeBtn').onclick=()=>{parentMode=!parentMode;el('parentTaskControls').style.display=parentMode?'block':'none';el('parentRewardControls').style.display=parentMode?'block':'none';el('parentModeBtn').textContent=parentMode?'🔓 Режим родителя включён':'🔒 Режим родителя';};
+const el=id=>document.getElementById(id);
+function setMode(isParent){
+  parentMode=isParent;
+  el('parentTaskControls').style.display=parentMode?'block':'none';
+  el('parentRewardControls').style.display=parentMode?'block':'none';
+  el('parentModeBtn').textContent=parentMode?'🔓 Режим родителя':'👦 Режим ребёнка';
+}
+el('parentModeBtn').onclick=()=>setMode(!parentMode);
 function render(){el('points').textContent=points;el('total').textContent=points;el('count').textContent=count;let level=earned>=800?5:earned>=500?4:earned>=250?3:earned>=100?2:1;el('level').textContent=level;el('levelName').textContent=['Начинающий герой','Помощник','Мастер порядка','Супергерой дома','Легенда Home Quest'][level-1];el('tasks').innerHTML='';el('rewards').innerHTML='';rewards.forEach((r,i)=>{let card=document.createElement('div');card.className='stat';card.style.minWidth='180px';let title=document.createElement('div');title.textContent=r.icon+' '+r.name;let price=document.createElement('div');price.className='small';price.textContent=r.cost+' ⭐';let buy=document.createElement('button');buy.textContent='Получить';buy.style.marginTop='10px';buy.disabled=points<r.cost;buy.onclick=()=>{if(points>=r.cost){points-=r.cost;render();alert('Награда получена: '+r.name+'!')}};card.append(title,price,buy);el('rewards').append(card)});
 if(!tasks.length){el('tasks').innerHTML='<div class="empty">Пока нет заданий. Добавь первое!</div>';return}
 tasks.forEach((t,i)=>{let d=document.createElement('div');d.className='task';let n=document.createElement('div');n.className='name';n.innerHTML='<b></b><div class="small"></div>';n.querySelector('b').textContent=t.name;n.querySelector('.small').textContent='Награда: '+t.p+' ⭐';d.append(n);let b=document.createElement('button');b.textContent=t.done?'Готово ✓':'Выполнить';if(t.done){b.disabled=true;b.className='done'}b.onclick=()=>{t.done=true;points+=t.p;earned+=t.p;count++;render()};d.append(b);el('tasks').append(d)})}
