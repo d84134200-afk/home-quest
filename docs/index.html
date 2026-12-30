@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Quest — домашние дела как игра</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(145deg,#eaf3ff,#f5efff 55%,#e8ffef);color:#17234b;min-height:100vh}
+header{padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center}.logo{font-size:23px;font-weight:900}.pill{background:#fff;padding:9px 15px;border-radius:20px;box-shadow:0 5px 20px #263b7615}
+main{max-width:1000px;margin:25px auto;padding:20px}.hero{text-align:center;padding:35px 15px}.house{font-size:72px}.hero h1{font-size:clamp(36px,7vw,62px);margin:8px}.hero p{font-size:19px;color:#526080}.panel{background:#ffffffd9;border:1px solid #fff;border-radius:28px;padding:22px;box-shadow:0 15px 45px #243b7a16;margin:18px 0}
+h2{margin:0 0 16px}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:130px;background:#f0f4ff;padding:16px;border-radius:18px;font-weight:700}
+.add{display:flex;gap:10px;flex-wrap:wrap}input{flex:1;min-width:180px;padding:14px;border:1px solid #d8def3;border-radius:14px;font:inherit}button{border:0;border-radius:14px;padding:13px 19px;background:#2674ef;color:white;font:inherit;font-weight:750;cursor:pointer}button:disabled{opacity:.5}.task{display:flex;align-items:center;gap:12px;padding:13px;margin:9px 0;background:#f7f8ff;border-radius:16px}.task .name{flex:1}.small{font-size:13px;color:#63708f}.done{background:#e8f8ed;color:#20844b}.empty{color:#77819c;text-align:center;padding:18px}
+footer{text-align:center;padding:30px;color:#73809c;font-size:13px}
+</style></head><body>
+<header><div class="logo">🏡 Home Quest</div><div class="pill">⭐ <span id="points">120</span> звёзд</div></header>
+<main><section class="hero"><div class="house">🏠⭐</div><h1>Домашние дела — это игра!</h1><p>Выполняй задания, собирай звёзды и получай награды.</p></section>
+<section class="panel"><h2>✨ Мой прогресс</h2><div class="stats"><div class="stat">⭐ <span id="total">120</span><div class="small">Всего звёзд</div></div><div class="stat">✅ <span id="count">0</span><div class="small">Выполнено заданий</div></div><div class="stat">🏆 Уровень 1<div class="small">Начинающий герой</div></div></div></section>
+<section class="panel"><h2>📋 Домашние задания</h2><div class="add"><input id="newTask" placeholder="Например: убрать комнату"><button id="addBtn">＋ Добавить</button></div><div id="tasks"></div></section>
+<section class="panel"><h2>🎁 Награды</h2><div class="stats"><div class="stat">🎮 Играть в игру<br><span class="small">100 ⭐</span></div><div class="stat">🍿 Попкорн<br><span class="small">150 ⭐</span></div><div class="stat">🍕 Пицца<br><span class="small">400 ⭐</span></div></div></section>
+</main><footer>Home Quest · Демоверсия сайта</footer>
+<script>
+let points=120, count=0, tasks=[{name:'Убрать комнату',p:30,done:false},{name:'Помыть посуду',p:20,done:false},{name:'Убрать игрушки',p:15,done:false}];
+const el=id=>document.getElementById(id);
+function render(){el('points').textContent=points;el('total').textContent=points;el('count').textContent=count;el('tasks').innerHTML='';
+if(!tasks.length){el('tasks').innerHTML='<div class="empty">Пока нет заданий. Добавь первое!</div>';return}
+tasks.forEach((t,i)=>{let d=document.createElement('div');d.className='task';let n=document.createElement('div');n.className='name';n.innerHTML='<b></b><div class="small"></div>';n.querySelector('b').textContent=t.name;n.querySelector('.small').textContent='Награда: '+t.p+' ⭐';d.append(n);let b=document.createElement('button');b.textContent=t.done?'Готово ✓':'Выполнить';if(t.done){b.disabled=true;b.className='done'}b.onclick=()=>{t.done=true;points+=t.p;count++;render()};d.append(b);el('tasks').append(d)})}
+el('addBtn').onclick=()=>{let v=el('newTask').value.trim();if(!v)return;tasks.push({name:v,p:10,done:false});el('newTask').value='';render()};render();
+</script></body></html>
